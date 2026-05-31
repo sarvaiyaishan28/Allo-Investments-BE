@@ -48,6 +48,37 @@ let UsersService = class UsersService {
             throw new common_1.InternalServerErrorException(error.message);
         return data;
     }
+    async register(email, password, name) {
+        const { data: authData, error: authError } = await this.supabase.client.auth.signUp({
+            email,
+            password,
+            options: { data: { name } }
+        });
+        if (authError)
+            throw new common_1.InternalServerErrorException(authError.message);
+        if (authData.user) {
+            const userPayload = {
+                id: authData.user.id,
+                email: authData.user.email,
+                name: name,
+                role: 'investor',
+                createdAt: new Date().toISOString()
+            };
+            let client = this.supabase.client;
+            if (authData.session?.access_token) {
+                client = (0, supabase_js_1.createClient)(process.env.SUPABASE_URL || '', process.env.SUPABASE_KEY || '', {
+                    global: { headers: { Authorization: `Bearer ${authData.session.access_token}` } }
+                });
+            }
+            const { error: dbError } = await client
+                .from('User')
+                .insert(userPayload);
+            if (dbError) {
+                console.error('Failed to insert user into DB during registration:', dbError.message);
+            }
+        }
+        return { user: authData.user, session: authData.session };
+    }
 };
 exports.UsersService = UsersService;
 exports.UsersService = UsersService = __decorate([

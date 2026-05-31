@@ -17,6 +17,11 @@ export class InvestmentsController {
     return this.investmentsService.findByDealId(dealId);
   }
 
+  @Get('stats/unique-investors')
+  getUniqueInvestorsCount() {
+    return this.investmentsService.getUniqueInvestorsCount();
+  }
+
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.investmentsService.findOne(id);

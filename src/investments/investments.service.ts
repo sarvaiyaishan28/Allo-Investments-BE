@@ -66,4 +66,11 @@ export class InvestmentsService {
     if (error) throw new InternalServerErrorException(error.message);
     return data;
   }
+
+  async getUniqueInvestorsCount() {
+    const { data, error } = await this.supabase.client.from('Investment').select('investorId');
+    if (error) throw new InternalServerErrorException(error.message);
+    const uniqueIds = new Set(data.map((i: any) => i.investorId));
+    return { count: uniqueIds.size };
+  }
 }

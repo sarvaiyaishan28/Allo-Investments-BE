@@ -4,6 +4,9 @@ export declare class InvestmentsController {
     constructor(investmentsService: InvestmentsService);
     findAll(req: any): Promise<any[]>;
     findByDealId(dealId: string): Promise<any[]>;
+    getUniqueInvestorsCount(): Promise<{
+        count: number;
+    }>;
     findOne(id: string): Promise<any>;
     create(req: any, data: any): Promise<any>;
     update(id: string, data: any): Promise<any>;

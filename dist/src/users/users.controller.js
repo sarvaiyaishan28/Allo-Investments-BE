@@ -16,6 +16,7 @@ exports.UsersController = void 0;
 const common_1 = require("@nestjs/common");
 const users_service_1 = require("./users.service");
 const supabase_auth_guard_1 = require("../auth/supabase-auth.guard");
+const public_decorator_1 = require("../auth/public.decorator");
 let UsersController = class UsersController {
     usersService;
     constructor(usersService) {
@@ -38,6 +39,10 @@ let UsersController = class UsersController {
         };
         return this.usersService.create(userPayload, req.headers.authorization);
     }
+    async register(body) {
+        const { email, password, name } = body;
+        return this.usersService.register(email, password, name);
+    }
 };
 exports.UsersController = UsersController;
 __decorate([
@@ -57,6 +62,14 @@ __decorate([
     __metadata("design:paramtypes", [Object, Object]),
     __metadata("design:returntype", Promise)
 ], UsersController.prototype, "createUser", null);
+__decorate([
+    (0, public_decorator_1.Public)(),
+    (0, common_1.Post)('register'),
+    __param(0, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", Promise)
+], UsersController.prototype, "register", null);
 exports.UsersController = UsersController = __decorate([
     (0, common_1.Controller)('api/users'),
     __metadata("design:paramtypes", [users_service_1.UsersService])

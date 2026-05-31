@@ -27,6 +27,9 @@ let InvestmentsController = class InvestmentsController {
     findByDealId(dealId) {
         return this.investmentsService.findByDealId(dealId);
     }
+    getUniqueInvestorsCount() {
+        return this.investmentsService.getUniqueInvestorsCount();
+    }
     findOne(id) {
         return this.investmentsService.findOne(id);
     }
@@ -52,6 +55,12 @@ __decorate([
     __metadata("design:paramtypes", [String]),
     __metadata("design:returntype", void 0)
 ], InvestmentsController.prototype, "findByDealId", null);
+__decorate([
+    (0, common_1.Get)('stats/unique-investors'),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", void 0)
+], InvestmentsController.prototype, "getUniqueInvestorsCount", null);
 __decorate([
     (0, common_1.Get)(':id'),
     __param(0, (0, common_1.Param)('id')),

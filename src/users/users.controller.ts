@@ -1,6 +1,7 @@
 import { Controller, Get, Post, Body, UseGuards, Request, NotFoundException } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { SupabaseAuthGuard } from '../auth/supabase-auth.guard';
+import { Public } from '../auth/public.decorator';
 
 @Controller('api/users')
 export class UsersController {
@@ -27,5 +28,12 @@ export class UsersController {
       ...body
     };
     return this.usersService.create(userPayload, req.headers.authorization);
+  }
+
+  @Public()
+  @Post('register')
+  async register(@Body() body: any) {
+    const { email, password, name } = body;
+    return this.usersService.register(email, password, name);
   }
 }

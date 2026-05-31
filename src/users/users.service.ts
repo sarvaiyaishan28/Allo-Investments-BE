@@ -39,5 +39,44 @@ export class UsersService {
     if (error) throw new InternalServerErrorException(error.message);
     return data;
   }
+
+  async register(email: string, password: string, name: string) {
+    const { data: authData, error: authError } = await this.supabase.client.auth.signUp({
+      email,
+      password,
+      options: { data: { name } }
+    });
+
+    if (authError) throw new InternalServerErrorException(authError.message);
+
+    if (authData.user) {
+      const userPayload = {
+        id: authData.user.id,
+        email: authData.user.email,
+        name: name,
+        role: 'investor',
+        createdAt: new Date().toISOString()
+      };
+      
+      let client = this.supabase.client;
+      if (authData.session?.access_token) {
+        client = createClient(process.env.SUPABASE_URL || '', process.env.SUPABASE_KEY || '', {
+          global: { headers: { Authorization: `Bearer ${authData.session.access_token}` } }
+        });
+      }
+
+      const { error: dbError } = await client
+        .from('User')
+        .insert(userPayload);
+        
+      if (dbError) {
+        console.error('Failed to insert user into DB during registration:', dbError.message);
+        // We don't throw here to avoid failing the signup entirely,
+        // but typically you would want to handle this.
+      }
+    }
+
+    return { user: authData.user, session: authData.session };
+  }
 }
 
